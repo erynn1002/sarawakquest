@@ -83,6 +83,8 @@ const QUIZZES: Record<string, QuizData> = {
   },
 };
 
+const TOTAL_QUESTS = Object.keys(QUIZZES).length;
+
 function QuizContent() {
   const params = useParams();
   const id = typeof params?.id === "string" ? params.id : "tua-pek-kong";
@@ -94,6 +96,7 @@ function QuizContent() {
     null
   );
   const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [completedCount, setCompletedCount] = useState(0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,12 +105,23 @@ function QuizContent() {
       return;
     }
     setError("");
+
     if (selected === quiz.correctOptionId) {
+      const saved: string[] = JSON.parse(
+        localStorage.getItem("completedQuests") || "[]"
+      );
+      if (!saved.includes(quiz.id)) {
+        saved.push(quiz.id);
+        localStorage.setItem("completedQuests", JSON.stringify(saved));
+      }
+      setCompletedCount(saved.length);
       setResultModal("correct");
     } else {
       setResultModal("wrong");
     }
   };
+
+  const progressPercent = Math.round((completedCount / TOTAL_QUESTS) * 100);
 
   return (
     <main className="min-h-screen w-full max-w-md mx-auto bg-sarawak px-5 py-9 flex flex-col justify-between relative shadow-lg">
@@ -259,7 +273,7 @@ function QuizContent() {
         </div>
       )}
 
-      {/* Badge Unlock Overlay Modal (Next Screen) */}
+      {/* Badge Unlock Overlay Modal */}
       {showBadgeModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center px-6 z-50">
           <div className="w-full max-w-xs bg-white rounded-2xl p-6 text-center shadow-2xl border-t-4 border-t-[#F6C85F]">
@@ -277,13 +291,16 @@ function QuizContent() {
               Unlocked: <span className="font-bold">{quiz.badgeName}</span>
             </p>
 
-            {/* Progress */}
+            {/* Real Progress */}
             <div className="mb-5">
               <div className="w-full h-2 bg-neutral-200 rounded-full overflow-hidden mb-1.5">
-                <div className="h-full w-3/5 bg-[#B8433E] rounded-full" />
+                <div
+                  className="h-full bg-[#B8433E] rounded-full transition-all duration-300"
+                  style={{ width: `${progressPercent}%` }}
+                />
               </div>
               <p className="text-[11px] font-semibold text-neutral-700">
-                3 / 5 Sibu Landmark Completed
+                {completedCount} / {TOTAL_QUESTS} Sibu Landmarks Completed
               </p>
             </div>
 

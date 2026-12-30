@@ -1,117 +1,168 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-const BADGES = [
+interface Badge {
+  id: string;
+  name: string;
+  landmark: string;
+  icon: string;
+  xp: number;
+}
+
+const BADGES: Badge[] = [
   {
-    id: "swan-city",
+    id: "tua-pek-kong",
     name: "Swan City Explorer",
-    icon: "🦢",
-    color: "bg-amber-100 border-amber-400",
-    unlocked: true,
-  },
-  {
-    id: "heritage-seeker",
-    name: "Heritage Seeker",
-    icon: "🏅",
-    color: "bg-orange-100 border-orange-400",
-    unlocked: true,
-  },
-  {
-    id: "pagoda-master",
-    name: "Pagoda Master",
+    landmark: "Tua Pek Kong Temple",
     icon: "🏯",
-    color: "bg-red-100 border-[#B8433E]",
-    unlocked: false,
+    xp: 100,
   },
   {
-    id: "market-explorer",
+    id: "sibu-swan-statue",
+    name: "Swan Legend Keeper",
+    landmark: "Sibu Swan Statue",
+    icon: "🦢",
+    xp: 100,
+  },
+  {
+    id: "sibu-central-market",
     name: "Market Explorer",
+    landmark: "Sibu Central Market",
     icon: "🧺",
-    color: "bg-yellow-100 border-yellow-500",
-    unlocked: false,
+    xp: 100,
   },
 ];
 
 export default function ProfilePage() {
+  const [completedQuests, setCompletedQuests] = useState<string[]>([]);
+
+  useEffect(() => {
+    const saved: string[] = JSON.parse(
+      localStorage.getItem("completedQuests") || "[]"
+    );
+    setCompletedQuests(saved);
+  }, []);
+
+  const totalXp = completedQuests.length * 100;
+  const maxXp = BADGES.length * 100;
+  const progressPercent = Math.round((completedQuests.length / BADGES.length) * 100);
+
+  const handleReset = () => {
+    localStorage.removeItem("completedQuests");
+    setCompletedQuests([]);
+  };
+
   return (
-    <main className="min-h-screen w-full max-w-md mx-auto bg-sarawak px-6 py-9 flex flex-col relative shadow-lg">
+    <main className="min-h-screen w-full max-w-md mx-auto bg-sarawak px-5 py-9 flex flex-col justify-between relative shadow-lg">
       <div className="sarawak-border absolute top-0 left-0 right-0 z-20" />
 
-      {/* Close Button back to Sibu Map */}
-      <div className="flex justify-end mb-2">
-        <Link
-          href="/map"
-          className="w-8 h-8 rounded-lg bg-white/70 hover:bg-white border border-neutral-300 flex items-center justify-center text-sm font-bold text-neutral-800 transition-colors"
-          aria-label="Back to map"
-        >
-          ✕
-        </Link>
+      <div>
+        {/* Header */}
+        <header className="text-center mb-6 relative">
+          <Link
+            href="/map"
+            className="absolute left-0 top-0 text-neutral-900 font-bold text-lg hover:opacity-70"
+            aria-label="Back to map"
+          >
+            ←
+          </Link>
+          <h1 className="text-lg font-extrabold text-black">Explorer Profile</h1>
+          <p className="text-xs text-neutral-700">Your Sibu Heritage Journey</p>
+        </header>
+
+        {/* XP Summary Card */}
+        <section className="bg-white rounded-2xl p-5 shadow-sm border border-neutral-200 border-t-4 border-t-[#B8433E] mb-6 text-center">
+          <div className="w-16 h-16 mx-auto rounded-full bg-amber-100 border-4 border-[#F6C85F] flex items-center justify-center text-3xl mb-3">
+            🧭
+          </div>
+          <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">
+            Total Experience
+          </p>
+          <p className="text-3xl font-extrabold text-[#B8433E] mt-1">
+            {totalXp} XP
+          </p>
+
+          <div className="mt-4">
+            <div className="w-full h-2.5 bg-neutral-200 rounded-full overflow-hidden mb-1.5">
+              <div
+                className="h-full bg-[#B8433E] rounded-full transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <p className="text-[11px] font-semibold text-neutral-700">
+              {completedQuests.length} / {BADGES.length} Sibu Landmarks Completed ({totalXp} / {maxXp} XP)
+            </p>
+          </div>
+        </section>
+
+        {/* Badges List */}
+        <section>
+          <h2 className="text-sm font-extrabold text-neutral-900 mb-3">
+            Heritage Badges
+          </h2>
+          <div className="space-y-3">
+            {BADGES.map((badge) => {
+              const isUnlocked = completedQuests.includes(badge.id);
+              return (
+                <div
+                  key={badge.id}
+                  className={`flex items-center gap-3 p-3.5 rounded-2xl border transition-all ${
+                    isUnlocked
+                      ? "bg-white border-amber-400 shadow-sm"
+                      : "bg-white/60 border-neutral-300 opacity-60 grayscale"
+                  }`}
+                >
+                  <div
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 ${
+                      isUnlocked ? "bg-amber-100" : "bg-neutral-200"
+                    }`}
+                  >
+                    {badge.icon}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xs font-extrabold text-neutral-900">
+                      {badge.name}
+                    </h3>
+                    <p className="text-[11px] text-neutral-600">
+                      {badge.landmark}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
+                      isUnlocked
+                        ? "bg-green-100 text-green-700"
+                        : "bg-neutral-200 text-neutral-600"
+                    }`}
+                  >
+                    {isUnlocked ? `+${badge.xp} XP` : "Locked"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
-      {/* Avatar & Name */}
-      <section className="flex flex-col items-center text-center mb-5">
-        <div className="w-24 h-24 rounded-full bg-white border-4 border-white shadow-md flex items-center justify-center text-5xl mb-3">
-          👩🏻
-        </div>
-        <h1 className="text-xl font-extrabold text-black">Alice Tan</h1>
-        <p className="text-xs font-medium text-neutral-700">
-          Level 2 <span className="text-neutral-400">|</span> Heritage Seeker
-        </p>
-      </section>
-
-      {/* XP Progress Bar */}
-      <section className="mb-5">
-        <p className="text-center text-xs font-bold text-neutral-900 mb-1.5">
-          350 / 500 XP
-        </p>
-        <div className="w-full h-2.5 bg-white/80 rounded-full overflow-hidden border border-neutral-300">
-          <div className="h-full w-[70%] bg-[#B8433E] rounded-full" />
-        </div>
-      </section>
-
-      {/* Stats Row */}
-      <section className="grid grid-cols-3 gap-3 mb-7">
-        <div className="bg-white rounded-xl py-3 px-2 text-center shadow-sm border border-neutral-200 border-t-4 border-t-[#B8433E]">
-          <p className="text-lg font-extrabold text-black leading-tight">350</p>
-          <p className="text-[11px] font-medium text-neutral-500">XP</p>
-        </div>
-        <div className="bg-white rounded-xl py-3 px-2 text-center shadow-sm border border-neutral-200 border-t-4 border-t-[#B8433E]">
-          <p className="text-lg font-extrabold text-black leading-tight">3</p>
-          <p className="text-[11px] font-medium text-neutral-500">Quests</p>
-        </div>
-        <div className="bg-white rounded-xl py-3 px-2 text-center shadow-sm border border-neutral-200 border-t-4 border-t-[#B8433E]">
-          <p className="text-lg font-extrabold text-black leading-tight">2</p>
-          <p className="text-[11px] font-medium text-neutral-500">Badges</p>
-        </div>
-      </section>
-
-      {/* Badges Grid */}
-      <section>
-        <h2 className="text-sm font-extrabold text-black mb-3">Badges</h2>
-        <div className="grid grid-cols-2 gap-3.5">
-          {BADGES.map((badge) => (
-            <div
-              key={badge.id}
-              className={`bg-white rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm border border-neutral-200 ${
-                badge.unlocked ? "" : "opacity-50 grayscale"
-              }`}
-            >
-              <div
-                className={`w-16 h-16 rounded-full border-4 flex items-center justify-center text-3xl mb-2.5 ${badge.color}`}
-              >
-                {badge.icon}
-              </div>
-              <p className="text-xs font-bold text-neutral-900 leading-snug">
-                {badge.name}
-              </p>
-              <p className="text-[10px] text-neutral-500 mt-0.5">
-                {badge.unlocked ? "Unlocked" : "Locked"}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* Bottom Actions */}
+      <div className="flex flex-col gap-2.5 mt-8">
+        <Link
+          href="/map"
+          className="w-full text-center rounded-xl bg-[#B8433E] hover:bg-[#9f3834] text-white font-semibold text-sm py-3.5 shadow-sm transition-colors"
+        >
+          Back to Sibu Map
+        </Link>
+        {completedQuests.length > 0 && (
+          <button
+            type="button"
+            onClick={handleReset}
+            className="w-full rounded-xl bg-white/80 hover:bg-white border border-neutral-300 text-neutral-600 font-semibold text-xs py-2.5 transition-colors"
+          >
+            Reset Progress
+          </button>
+        )}
+      </div>
     </main>
   );
 }
