@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #fdf3a7;
   --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Subtle Sarawak Pua Kumbu / diamond woven background texture */
+.bg-sarawak {
+  background-color: #fdf3a7;
+  background-image:
+    radial-gradient(rgba(184, 67, 62, 0.12) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(0, 0, 0, 0.08) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* Woven tribal accent strip (inspired by Pua Kumbu & Sarawak flag colors) */
+.sarawak-border {
+  height: 6px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    #b8433e,
+    #b8433e 10px,
+    #1f1f1f 10px,
+    #1f1f1f 20px,
+    #f6c85f 20px,
+    #f6c85f 30px
+  );
+}
+
+/* Subtle dark woven background for the QR scanner */
+.bg-sarawak-dark {
+  background-color: #1f2937;
+  background-image:
+    radial-gradient(rgba(246, 200, 95, 0.12) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
 }
