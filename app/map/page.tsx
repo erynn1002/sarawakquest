@@ -50,12 +50,29 @@ const LANDMARKS = [
 export default function MapPage() {
   const [selectedId, setSelectedId] = useState(LANDMARKS[0].id);
   const [completedCount, setCompletedCount] = useState(0);
+  const [userAvatar, setUserAvatar] = useState("");
+  const [userInitials, setUserInitials] = useState("AT");
 
   useEffect(() => {
     const saved: string[] = JSON.parse(
       localStorage.getItem("completedQuests") || "[]"
     );
     setCompletedCount(saved.length);
+
+    const savedAvatar = localStorage.getItem("userAvatar");
+    if (savedAvatar) setUserAvatar(savedAvatar);
+
+    const savedName = localStorage.getItem("userName");
+    if (savedName) {
+      const initials = savedName
+        .trim()
+        .split(/\s+/)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+      if (initials) setUserInitials(initials);
+    }
   }, []);
 
   const selected =
@@ -84,10 +101,18 @@ export default function MapPage() {
         </div>
         <Link
           href="/profile"
-          className="w-9 h-9 rounded-full bg-neutral-300 border border-neutral-400 flex items-center justify-center text-xs font-bold text-neutral-700 hover:bg-neutral-400/50 transition-colors shrink-0"
+          className="w-9 h-9 rounded-full bg-neutral-300 border border-neutral-400 flex items-center justify-center text-xs font-bold text-neutral-700 hover:opacity-80 transition-opacity shrink-0 overflow-hidden"
           aria-label="Open Profile"
         >
-          AT
+          {userAvatar ? (
+            <img
+              src={userAvatar}
+              alt="Profile"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            userInitials
+          )}
         </Link>
       </header>
 
