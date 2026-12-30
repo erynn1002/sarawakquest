@@ -2,13 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Load Leaflet only in the browser (prevents Next.js SSR error)
 const SibuMap = dynamic(() => import("./SibuMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full min-h-[380px] flex items-center justify-center bg-neutral-200 text-xs text-neutral-600">
+    <div className="w-full h-full flex items-center justify-center bg-neutral-200 text-xs text-neutral-600">
       Loading Sibu map...
     </div>
   ),
@@ -49,43 +49,61 @@ const LANDMARKS = [
 
 export default function MapPage() {
   const [selectedId, setSelectedId] = useState(LANDMARKS[0].id);
+  const [completedCount, setCompletedCount] = useState(0);
+
+  useEffect(() => {
+    const saved: string[] = JSON.parse(
+      localStorage.getItem("completedQuests") || "[]"
+    );
+    setCompletedCount(saved.length);
+  }, []);
+
   const selected =
     LANDMARKS.find((lm) => lm.id === selectedId) ?? LANDMARKS[0];
+  const totalXp = completedCount * 100;
+  const maxXp = LANDMARKS.length * 100;
+  const progressPercent = Math.round((completedCount / LANDMARKS.length) * 100);
 
   return (
-    <main className="min-h-screen w-full flex flex-col bg-neutral-100 max-w-md mx-auto shadow-lg relative overflow-hidden">
+    <main className="h-screen w-full flex flex-col bg-neutral-100 max-w-md mx-auto shadow-lg relative overflow-hidden">
       <div className="sarawak-border absolute top-0 left-0 right-0 z-20" />
 
       {/* Top XP & Profile Bar */}
-      <header className="bg-white px-4 pt-6 pb-3 border-b border-neutral-200 flex items-center justify-between gap-3 z-10">
+      <header className="bg-white px-4 pt-6 pb-3 border-b border-neutral-200 flex items-center justify-between gap-3 z-10 shrink-0">
         <div className="flex-1">
           <p className="text-xs font-bold text-neutral-900 mb-1.5">
-            Level 2 <span className="text-neutral-400">|</span> 250 / 500XP
+            Level {completedCount + 1}{" "}
+            <span className="text-neutral-400">|</span> {totalXp} / {maxXp} XP
           </p>
           <div className="w-full h-2 bg-neutral-200 rounded-full overflow-hidden">
-            <div className="h-full w-1/2 bg-[#B8433E] rounded-full" />
+            <div
+              className="h-full bg-[#B8433E] rounded-full transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
         </div>
         <Link
           href="/profile"
-          className="w-9 h-9 rounded-full bg-neutral-300 border border-neutral-400 flex items-center justify-center text-xs font-bold text-neutral-700 hover:bg-neutral-400/50 transition-colors"
+          className="w-9 h-9 rounded-full bg-neutral-300 border border-neutral-400 flex items-center justify-center text-xs font-bold text-neutral-700 hover:bg-neutral-400/50 transition-colors shrink-0"
           aria-label="Open Profile"
         >
           AT
         </Link>
       </header>
 
-      {/* Real Interactive Sibu Map */}
-      <section className="flex-1 relative min-h-[380px]">
-        <SibuMap
-          landmarks={LANDMARKS}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-        />
+      {/* Real Interactive Sibu Map — Fills entire remaining grey space */}
+      <section className="flex-1 w-full relative">
+        <div className="absolute inset-0">
+          <SibuMap
+            landmarks={LANDMARKS}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+        </div>
       </section>
 
       {/* Bottom Landmark Card */}
-      <section className="bg-white rounded-t-2xl border-t-4 border-t-[#B8433E] px-5 py-5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] z-10">
+      <section className="bg-white rounded-t-2xl border-t-4 border-t-[#B8433E] px-5 py-5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] z-10 shrink-0">
         <div className="flex items-baseline gap-2 mb-1">
           <h2 className="text-base font-extrabold text-neutral-900">
             {selected.name}
