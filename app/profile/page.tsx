@@ -39,6 +39,8 @@ export default function ProfilePage() {
   const [completedQuests, setCompletedQuests] = useState<string[]>([]);
   const [userName, setUserName] = useState("Explorer");
   const [userAvatar, setUserAvatar] = useState("");
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [tempName, setTempName] = useState("");
 
   useEffect(() => {
     const savedQuests: string[] = JSON.parse(
@@ -64,6 +66,15 @@ export default function ProfilePage() {
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleSaveName = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = tempName.trim();
+    if (!cleaned) return;
+    setUserName(cleaned);
+    localStorage.setItem("userName", cleaned);
+    setIsEditingName(false);
   };
 
   const totalXp = completedQuests.length * 100;
@@ -126,10 +137,54 @@ export default function ProfilePage() {
             className="hidden"
           />
 
-          <h2 className="text-base font-extrabold text-neutral-900">
-            {userName}
-          </h2>
-          <p className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide mt-1">
+          {/* Editable User Name */}
+          {isEditingName ? (
+            <form
+              onSubmit={handleSaveName}
+              className="flex items-center justify-center gap-1.5 mt-1 mb-1"
+            >
+              <input
+                type="text"
+                value={tempName}
+                onChange={(e) => setTempName(e.target.value)}
+                autoFocus
+                placeholder="Enter name"
+                className="w-36 px-2.5 py-1 rounded-lg border border-neutral-300 text-xs font-bold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#B8433E]"
+              />
+              <button
+                type="submit"
+                className="px-2.5 py-1 rounded-lg bg-[#B8433E] text-white text-[11px] font-bold"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsEditingName(false)}
+                className="px-2 py-1 rounded-lg bg-neutral-200 text-neutral-700 text-[11px] font-bold"
+              >
+                ✕
+              </button>
+            </form>
+          ) : (
+            <div className="flex items-center justify-center gap-1.5 mt-1">
+              <h2 className="text-base font-extrabold text-neutral-900">
+                {userName}
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setTempName(userName);
+                  setIsEditingName(true);
+                }}
+                aria-label="Edit name"
+                className="text-neutral-400 hover:text-[#B8433E] text-xs font-bold transition-colors"
+              >
+                ✎
+              </button>
+            </div>
+          )}
+
+          <p className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide mt-2">
             Total Experience
           </p>
           <p className="text-3xl font-extrabold text-[#B8433E] mt-0.5">
