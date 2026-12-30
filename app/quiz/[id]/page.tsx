@@ -8,6 +8,7 @@ interface QuizData {
   id: string;
   title: string;
   subtitle: string;
+  image: string;
   story: string[];
   question: string;
   options: { id: string; label: string }[];
@@ -21,6 +22,8 @@ const QUIZZES: Record<string, QuizData> = {
     id: "tua-pek-kong",
     title: "Tua Pek Kong Temple",
     subtitle: "Sibu Heritage Site #1",
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoCEzLM4EmGe6PlaaE3BQ3b1m_tEcNn_2YmYf56YhS9A&s=10",
     story: [
       "1. Built in the 1850s, Sibu's oldest Taoist temple.",
       "2. Its iconic 7-story pagoda survived WWII and the Great Sibu Fire.",
@@ -40,6 +43,8 @@ const QUIZZES: Record<string, QuizData> = {
     id: "sibu-swan-statue",
     title: "Sibu Swan Statue",
     subtitle: "Sibu Heritage Site #2",
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzCJZmhV5lYcuVh3mQeHGYpGpdXayTH9VGfLpIWc_rog&s=10",
     story: [
       "1. Sibu is famously nicknamed 'Swan City' (Bandar Angsa).",
       "2. One popular legend says the town's Foochow name (Si-u / Sibu) sounds like 'goose/swan' in their dialect, and a flock of swans once helped resolve a famine in the area.",
@@ -59,6 +64,8 @@ const QUIZZES: Record<string, QuizData> = {
     id: "sibu-central-market",
     title: "Sibu Central Market",
     subtitle: "Sibu Heritage Site #3",
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRd_3iZxQ-hSWaRHUQLQKFtfWyYash-4QUGsiqWPcNLCQ&s=10",
     story: [
       "1. Sibu Central Market is Malaysia's largest indoor market with over 1,000 stalls.",
       "2. Local vendors famously sell live poultry neatly wrapped in old newspaper cylinders.",
@@ -123,12 +130,12 @@ function QuizContent() {
         {/* Story Card */}
         <section className="bg-white rounded-2xl p-4 shadow-sm border border-neutral-200 border-t-4 border-t-[#B8433E] mb-6">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-20 h-16 rounded-lg bg-[#E8EFEA] border border-neutral-300 flex items-center justify-center text-2xl shrink-0">
-              {quiz.id === "tua-pek-kong"
-                ? "🏯"
-                : quiz.id === "sibu-swan-statue"
-                ? "🦢"
-                : "🧺"}
+            <div className="w-24 h-20 rounded-xl overflow-hidden border border-neutral-300 shrink-0 shadow-sm bg-neutral-100">
+              <img
+                src={quiz.image}
+                alt={quiz.title}
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
               <h2 className="text-sm font-extrabold text-neutral-900">
