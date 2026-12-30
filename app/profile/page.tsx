@@ -37,17 +37,40 @@ const BADGES: Badge[] = [
 
 export default function ProfilePage() {
   const [completedQuests, setCompletedQuests] = useState<string[]>([]);
+  const [userName, setUserName] = useState("Explorer");
+  const [userAvatar, setUserAvatar] = useState("");
 
   useEffect(() => {
-    const saved: string[] = JSON.parse(
+    const savedQuests: string[] = JSON.parse(
       localStorage.getItem("completedQuests") || "[]"
     );
-    setCompletedQuests(saved);
+    const savedName = localStorage.getItem("userName");
+    const savedAvatar = localStorage.getItem("userAvatar");
+
+    setCompletedQuests(savedQuests);
+    if (savedName) setUserName(savedName);
+    if (savedAvatar) setUserAvatar(savedAvatar);
   }, []);
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") {
+        setUserAvatar(reader.result);
+        localStorage.setItem("userAvatar", reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const totalXp = completedQuests.length * 100;
   const maxXp = BADGES.length * 100;
-  const progressPercent = Math.round((completedQuests.length / BADGES.length) * 100);
+  const progressPercent = Math.round(
+    (completedQuests.length / BADGES.length) * 100
+  );
 
   const handleReset = () => {
     localStorage.removeItem("completedQuests");
@@ -72,15 +95,44 @@ export default function ProfilePage() {
           <p className="text-xs text-neutral-700">Your Sibu Heritage Journey</p>
         </header>
 
-        {/* XP Summary Card */}
+        {/* User Info & XP Card */}
         <section className="bg-white rounded-2xl p-5 shadow-sm border border-neutral-200 border-t-4 border-t-[#B8433E] mb-6 text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-amber-100 border-4 border-[#F6C85F] flex items-center justify-center text-3xl mb-3">
-            🧭
-          </div>
-          <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">
+          {/* Editable Profile Picture */}
+          <label
+            htmlFor="profile-avatar-change"
+            className="relative inline-block cursor-pointer group mb-2"
+            title="Tap to change photo"
+          >
+            <div className="w-20 h-20 mx-auto rounded-full bg-amber-100 border-4 border-[#F6C85F] flex items-center justify-center overflow-hidden text-3xl">
+              {userAvatar ? (
+                <img
+                  src={userAvatar}
+                  alt={userName}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                "🧭"
+              )}
+            </div>
+            <span className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-[#B8433E] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">
+              ✎
+            </span>
+          </label>
+          <input
+            id="profile-avatar-change"
+            type="file"
+            accept="image/*"
+            onChange={handleAvatarChange}
+            className="hidden"
+          />
+
+          <h2 className="text-base font-extrabold text-neutral-900">
+            {userName}
+          </h2>
+          <p className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide mt-1">
             Total Experience
           </p>
-          <p className="text-3xl font-extrabold text-[#B8433E] mt-1">
+          <p className="text-3xl font-extrabold text-[#B8433E] mt-0.5">
             {totalXp} XP
           </p>
 
@@ -92,7 +144,8 @@ export default function ProfilePage() {
               />
             </div>
             <p className="text-[11px] font-semibold text-neutral-700">
-              {completedQuests.length} / {BADGES.length} Sibu Landmarks Completed ({totalXp} / {maxXp} XP)
+              {completedQuests.length} / {BADGES.length} Sibu Landmarks Completed
+              ({totalXp} / {maxXp} XP)
             </p>
           </div>
         </section>
